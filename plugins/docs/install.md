@@ -12,7 +12,7 @@ Hub plugins extend invoke, settlement, compliance, and data planes. Install the 
 
 | Plugin | PyPI | Role |
 |--------|------|------|
-| `aimarket-tee` | [pypi.org/project/aimarket-tee](https://pypi.org/project/aimarket-tee/) | TEE attestation + escrow hooks |
+| `aimarket-tee` | [pypi.org/project/aimarket-tee](https://pypi.org/project/aimarket-tee/) | Library: checks AWS Nitro attestation documents, signs enclave receipts |
 | `aimarket-channels` | [pypi.org/project/aimarket-channels](https://pypi.org/project/aimarket-channels/) | USDT payment channels |
 | `aimarket-reputation` | [pypi.org/project/aimarket-reputation](https://pypi.org/project/aimarket-reputation/) | Stake bonds + reputation |
 | `aimarket-safety` | [pypi.org/project/aimarket-safety](https://pypi.org/project/aimarket-safety/) | Pre-invoke safety gate |

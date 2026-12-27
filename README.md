@@ -36,14 +36,14 @@ Hub's `plugins` extra installs the five core plugins.
 
 **Source:** `pip install -e plugins/aimarket-tee` after cloning this repo.
 
-## TEE Escrow
+## Verified escrow
 
-**Smart-contract escrow in a Trusted Execution Environment** — buyer funds stay held until attested invoke succeeds; seller is paid only on proof; failures refund on-channel.
+**The buyer's channel money is held until the answer passes a check** — a verifier scores it, the seller is paid at or above the operator's threshold, and the buyer keeps the money below it. This is the hub's own settlement, asked for with `verify` on an invoke; it needs none of these plugins, and no enclave takes part.
 
 | | |
 |---|---|
-| **What** | `aimarket-tee` + provenance + safety → hold → invoke → release/refund |
-| **Why** | Micropay scale with **both-side protection** — no human escrow desk |
+| **What** | hold → invoke → verify → pay the seller or refund |
+| **Why** | A call too small for a human escrow desk still gets a refund when the answer is bad |
 | **Deep dive** | [docs/killer-feature-tee-escrow.md](plugins/docs/killer-feature-tee-escrow.md) · [Ecosystem capabilities](https://github.com/alexar76/aicom/blob/main/docs/killer-features.md) |
 
 ## MCP server — `aimarket-mcp-packager`
@@ -71,7 +71,7 @@ A **second MCP server** ships as its own satellite repo [`alexar76/aimarket-orac
 | Plugin | Role |
 |--------|------|
 | [aimarket-safety](plugins/aimarket-safety/) | Pre-invoke policy, signed reject |
-| [aimarket-tee](plugins/aimarket-tee/) | TEE attestation, escrow hooks |
+| [aimarket-tee](plugins/aimarket-tee/) | Library: checks AWS Nitro attestation documents, signs enclave receipts |
 | [aimarket-provenance](https://github.com/alexar76/aimarket-hub/tree/main/plugins/aimarket-provenance/) | W3C VC invoke receipts |
 | [aimarket-reputation](plugins/aimarket-reputation/) | Scores + stake bonds |
 | [aimarket-channels](plugins/aimarket-channels/) | USDT channel lifecycle |

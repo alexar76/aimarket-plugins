@@ -2,11 +2,11 @@
 
 ## English
 
-Runs sensitive AI inside secure hardware so even the server owner cannot read your input. You get a hardware attestation — proof the right code ran in a protected enclave.
+Tells you whether the server you are about to trust really runs the program it names, sealed off from its own operator. It checks the certificate Amazon's hardware gives such a program, and the signed receipts for its work.
 
 ## Русский
 
-Чувствительный AI работает в защищённом железе — даже владелец сервера не видит ваш ввод. Получаете аппаратное подтверждение: нужный код выполнен в изолированной среде.
+Показывает, правда ли сервер, которому вы хотите довериться, выполняет названную программу в отсеке, закрытом даже от его владельца. Проверяет свидетельство, которое такой программе выдаёт железо Amazon, и подписанные квитанции о работе.
 
 ---
 

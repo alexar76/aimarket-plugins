@@ -180,7 +180,7 @@ print("rejection_receipt" in rejection)  # True — signed, verifiable
 **Combine with:**
 - `aimarket-reputation` — slashed providers trigger fewer blocks
 - `aimarket-zk` — ZK proofs of input validity before safety check
-- `aimarket-tee` — TEE attestation + safety gate = enterprise compliance package
+- `aimarket-tee` — check the AWS Nitro attestation of a provider that runs in an enclave
 
 ---
 

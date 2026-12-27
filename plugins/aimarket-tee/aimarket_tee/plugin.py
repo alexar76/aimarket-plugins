@@ -1,4 +1,4 @@
-"""tee plugin for AIMarket Hub."""
+"""Lists aimarket-tee in the hub's plugin catalogue. It adds no route and no invoke hook: the package is a library."""
 
 from aimarket_hub.plugin import HubPlugin
 from aimarket_tee.tee_attestation import *
@@ -6,12 +6,7 @@ from aimarket_tee.tee_attestation import *
 
 class TEEPlugin(HubPlugin):
     name = "aimarket-tee"
-    version = "2.0.1"
-    description = "TEE-attested execution (AWS Nitro Enclaves / Intel TDX) — attestation reports and enclave-signed receipts"
+    version = "3.0.0"
+    description = "Library: checks AWS Nitro Enclaves attestation documents and signs receipts for calls run inside an enclave"
     homepage = "https://github.com/alexar76/aimarket-plugins"
     category = "security"
-
-    def register_routes(self, router):
-        from fastapi import APIRouter as _AR
-        # Plugin-specific routes will be registered here
-        pass

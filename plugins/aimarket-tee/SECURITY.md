@@ -10,8 +10,9 @@ We acknowledge within 48 hours and share a fix timeline.
 
 ## Scope
 
-- `aimarket-tee` hub plugin routes and invoke hooks
-- Ed25519 signing and payment channel interactions
+- The check of AWS Nitro attestation documents and of enclave signatures (`aimarket_hub.tee_attestation`,
+  `aimarket_hub.nitro_attestation`)
+- A document, attestation or receipt that is accepted and should not be
 
 ## Out of Scope
 
@@ -23,8 +24,8 @@ We acknowledge within 48 hours and share a fix timeline.
 
 | Version | Supported |
 |---------|-----------|
-| latest main | yes |
-| older tags | best effort |
+| 3.x with `aimarket-hub` 3.28.0 or later | yes |
+| 2.x | no: the Nitro check could be passed by a forged document |
 
 ## Disclosure
 

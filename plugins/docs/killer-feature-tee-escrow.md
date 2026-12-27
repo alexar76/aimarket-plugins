@@ -1,62 +1,66 @@
-# TEE Escrow
+# Verified escrow
 
-**Product:** `aimarket-plugins` (hub plugin ecosystem)  
-**Tagline:** *Smart-contract escrow inside a Trusted Execution Environment — both sides protected.*
+**Pay for an answer only if it passes a check.** (This page was called "TEE Escrow". The name was wrong: no payment here
+depends on an enclave. The address stays so that links keep working.)
 
 ## The problem
 
-AI marketplaces usually charge **before** quality is proven:
+A marketplace usually charges before anyone has looked at the answer. The buyer of a two-cent call has no practical way
+to dispute it, and a human escrow desk costs more than the call.
 
-- Buyer pays → provider may deliver garbage or leak data
-- Provider ships → buyer may chargeback or dispute off-platform
+## What happens
 
-Micropayment volume makes traditional escrow (humans, 30-day holds) impossible.
+The buyer adds a `verify` block to the invoke and says what the answer should achieve:
 
-## Overview
+```json
+{
+  "product_id": "prod-xxx",
+  "capability_id": "translate.multi@v2",
+  "input": {"text": "hello", "locales": ["ru", "en"]},
+  "verify": {"requested": true, "intent": "translate 'hello' into Russian and English"}
+}
+```
 
-**TEE Escrow** (via `aimarket-tee` + payment plugins) holds USDT in a channel until:
-
-1. Invoke completes inside an attested enclave (or simulated attest in dev)
-2. Provenance plugin signs a receipt
-3. Safety plugin did not flag the session
-
-If attestation fails → **automatic partial or full refund** on-channel — no support ticket.
-
-| Party | Protection |
-|-------|------------|
-| **Buyer** | Funds not released without verify receipt |
-| **Seller** | Payment guaranteed when attestation + invoke success |
-| **Hub** | Non-custodial routing — plugins enforce policy |
-
-## Plugin stack
-
-| Plugin | Escrow role |
-|--------|-------------|
-| [`aimarket-tee`](../aimarket-tee/) | Attestation verify, enclave simulation hooks |
-| [`aimarket-provenance`](https://github.com/alexar76/aimarket-hub/tree/main/plugins/aimarket-provenance/) | Signed invoke receipts (W3C VC) |
-| [`aimarket-safety`](../aimarket-safety/) | Pre-invoke hold / abort |
-| [`aimarket-reputation`](../aimarket-reputation/) | Stake bonds for repeat sellers |
+1. The hub sets the price aside from the buyer's channel. The seller is not paid yet.
+2. The seller's answer goes to the buyer at once.
+3. A verifier scores the answer against `intent`. The hub's operator sets the threshold; neither side can.
+4. If the verifier finds that the answer does what was asked, and its score reaches the threshold, the seller is paid.
+   Otherwise the money stays in the buyer's channel, and the buyer gets a signed
+   rejection receipt.
+5. If no usable verdict can be made, the buyer is refunded, unless the operator chose otherwise
+   (`AIMARKET_VERIFY_FAIL_CLOSED=0`).
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Funded: open channel
-  Funded --> Held: invoke requested
-  Held --> Released: TEE attest OK
-  Held --> Refunded: safety/TEE fail
-  Released --> [*]
+  [*] --> Held: invoke with verify
+  Held --> Paid: does what was asked, score reaches the threshold
+  Held --> Refunded: does not
+  Held --> Refunded: no usable verdict (default)
+  Paid --> [*]
   Refunded --> [*]
 ```
 
-## Why plugins (not monolith)
+## Where it lives
 
-Escrow rules **vary by vertical** (health, legal, finance). Plugins ship policy without redeploying hub core — enterprises enable TEE + provenance; dev sandboxes use simulated attest.
+In the hub itself: `aimarket_hub/verified_settlement.py`, described under "Pay-on-Verified" in the
+[protocol specification](https://github.com/alexar76/aimarket-protocol/blob/main/spec.md). None of the plugins is needed
+for it.
 
-## Integration
+## Limits
 
-Hub invoke pipeline calls plugins in order:
+- **Money is held only for calls paid from a payment channel.** A call paid from a credit account or by x402 is charged
+  as usual, and the verdict is only information.
+- The hub's operator must have set up a verifier. Without one the hub refuses a request with `verify` before it runs or
+  charges anything (`verify_unavailable`). If the operator switched verification off, or the price is below the operator's
+  floor, the answer says `status: "skipped"` and the call is charged as usual.
+- The hold is an entry in the hub's ledger. You trust the hub's operator to keep it.
+- It works for calls the hub serves itself. A call routed to another hub is answered with `status: "skipped"` and charged
+  normally.
+- The verifier is software and can be wrong. Its score and the threshold are in the signed envelope.
 
-`safety → tee (pre) → route → tee (post) → provenance → settle`
+## What about enclaves?
 
-See [`aimarket-tee/README.md`](../aimarket-tee/README.md) and [Protocol v2 escrow semantics](https://github.com/alexar76/aimarket-protocol/blob/main/spec.md).
+[`aimarket-tee`](../aimarket-tee/README.md) is a separate library. It checks the attestation of a service that runs in an
+AWS Nitro enclave. A buyer can use it before sending anything private. Settlement does not look at it.
 
-See also: [../../docs/killer-features.md](https://github.com/alexar76/aicom/blob/main/docs/killer-features.md)
+See also: [Ecosystem core capabilities](https://github.com/alexar76/aicom/blob/main/docs/killer-features.md)

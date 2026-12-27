@@ -4,15 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aimarket-tee"
-# Bumped because the tree diverged from the published 2.0.0 wheel: `pip install
-# aimarket-tee==2.0.0` served code this tree had already moved past, at the same version
-# string, so every fix in it was unpublishable and unreachable.
-version = "2.0.1"
-description = "TEE-attested execution (AWS Nitro Enclaves / Intel TDX)"
+version = "3.0.0"
+description = "Checks AWS Nitro Enclaves attestation documents and signs receipts for calls that run inside an enclave"
 license = {text = "MIT"}
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["aimarket-hub>=3.0.0"]
+# The code is the hub's: before 3.28.0 its Nitro check could be passed by a forged document.
+dependencies = ["aimarket-hub>=3.28.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
