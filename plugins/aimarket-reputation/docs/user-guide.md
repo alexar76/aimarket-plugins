@@ -2,7 +2,7 @@
 
 ## What it does
 
-Stake-bond + signed outcomes + dispute resolution. Category: **reputation**.
+Library: an in-memory model of bonds, signed outcomes and disputes. Category: **reputation**.
 
 ## Installation
 

@@ -6,11 +6,11 @@ Compare trust scores before opening a payment channel
 
 ### Provider
 
-Stake USDT bond to rank higher in federated search
+See which confirmed disputes count against a hub
 
-### Dispute auditor
+### Hub operator
 
-Slash bond when signed consumer dispute is upheld
+Close a dispute as confirmed, rejected or withdrawn
 
 
 ## Cross-plugin workflows
